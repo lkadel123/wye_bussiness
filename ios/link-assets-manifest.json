@@ -1,0 +1,33 @@
+{
+  "migIndex": 1,
+  "data": [
+    {
+      "path": "src/assets/img/book.png",
+      "sha1": "d2e1146124d88795ddddc8a2ed23e9462da1a033"
+    },
+    {
+      "path": "src/assets/img/logo..png",
+      "sha1": "b7b376c77ffc6e9dee7a83a0b108bd6febf337a0"
+    },
+    {
+      "path": "src/assets/img/one.jpg",
+      "sha1": "332e2c4c4605b39fed0ad1ce557dc034bc642e69"
+    },
+    {
+      "path": "src/assets/img/student.png",
+      "sha1": "3c684976255a0ceff82ad01aef77c5f7fc4961f9"
+    },
+    {
+      "path": "src/assets/img/three.jpg",
+      "sha1": "18f14fbcb0b67a80273788755dc9bda435aa1824"
+    },
+    {
+      "path": "src/assets/img/two.jpg",
+      "sha1": "091f7749c3da69c08b3315f57ea3c6fb4ee7fba5"
+    },
+    {
+      "path": "src/assets/img/watch.png",
+      "sha1": "b099ab50cc78576564bd3f0598e6504a429936b3"
+    }
+  ]
+}

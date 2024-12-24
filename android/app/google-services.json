@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "1178074526",
+    "project_id": "order-food-8a3cc",
+    "storage_bucket": "order-food-8a3cc.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1178074526:android:1b4d6030982c0162c52a8f",
+        "android_client_info": {
+          "package_name": "com.wye_business"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCJTjdJ_g1gN3s1xOTdjc5gVufG_enxgXM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
