@@ -14,7 +14,6 @@ import Menu from '../Components/Menu';
 import Entypo from "react-native-vector-icons/Entypo"
 import ResturantTwo from '../Components/ResturantTwo';
 import ConditionalPage from '../Components/ConditionalPage';
-import ConditionalPageTwo from '../Components/ConditionlRenderTwo';
 const BottomTab = createBottomTabNavigator();
 export default function BottomNavigationTab() {
   
@@ -89,23 +88,7 @@ export default function BottomNavigationTab() {
             },
           }}
         />
-        <BottomTab.Screen
-          name="ConditionalPageTwo"
-          component={ConditionalPageTwo}
-          options={{
-            tabBarLabel: 'Menu',
-            tabBarActiveTintColor: color.black,
-            tabBarIcon: ({color, focused}) => {
-              return (
-                <Entypo
-                  name="menu"
-                  color={focused ? '#9DAD5A' : 'grey'}
-                  size={spacingSizes.large}
-                />
-              );
-            },
-          }}
-        />
+       
       </BottomTab.Navigator>
     </>
   );

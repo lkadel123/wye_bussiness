@@ -7,9 +7,14 @@ import {
   TouchableOpacity,
   ActivityIndicator,
   Alert,
+  Linking,
 } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import {useRoute, useNavigation, useFocusEffect} from '@react-navigation/native';
+import {
+  useRoute,
+  useNavigation,
+  useFocusEffect,
+} from '@react-navigation/native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import CustomStatusBar from '../common/component/Statusbar';
 import color from '../common/consts/color';
@@ -19,7 +24,7 @@ export default function RestaurantDetails() {
   const [loading, setLoading] = useState(false);
   const [restaurant, setRestaurant] = useState<any>([]);
   const route = useRoute<any>();
-  const { id } = route.params || {}; 
+  const {id} = route.params || {};
   const navigation = useNavigation<any>();
   const fetchRestaurantDetails = async () => {
     setLoading(true);
@@ -46,7 +51,7 @@ export default function RestaurantDetails() {
       const data = await response.json();
       if (data?.status === 'done' && data?.result) {
         setRestaurant(data.result);
-        console.log(restaurant,"jdhfjksgfhdgsfhfghggh")
+        console.log(restaurant, 'jdhfjksgfhdgsfhfghggh');
       } else {
         Alert.alert('Error', 'No restaurant menu found.');
       }
@@ -125,7 +130,7 @@ export default function RestaurantDetails() {
                   name: panel.owner,
                   status: panel.status,
                   deliveryType: panel.delivery_type,
-                  email:panel.email_address,
+                  email: panel.email_address,
                 })
               }>
               <Text style={styles.updateButtonText}>Update Restaurant</Text>
@@ -140,13 +145,17 @@ export default function RestaurantDetails() {
                   name: panel.owner,
                   status: panel.status,
                   deliveryType: panel.delivery_type,
-                  email:panel.email_address,
+                  email: panel.email_address,
                 })
               }>
               <Text style={styles.updateButtonText}>Update Menu</Text>
             </TouchableOpacity>
-            <Text style={{color:color.black,marginTop:10}}>SUPPORT:
-            For Hour changes, menu updates, or any other profile support - call or text us at 718-xxx-xxxx... </Text>
+            <Text
+              style={{color: color.black, marginTop: 10}}
+              onPress={() => Linking.openURL('tel:7185503757')}>
+              SUPPORT: For Hour changes, menu updates, or any other profile
+              support - call or text us at 718-550-3757
+            </Text>
           </View>
         ))}
       </ScrollView>

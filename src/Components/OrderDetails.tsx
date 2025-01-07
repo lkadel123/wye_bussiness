@@ -173,7 +173,11 @@ export default function OrderDetails() {
   return (
     <View style={styles.container}>
       <Statusbar backgroundColor="#28a745" />
-      <Heading leftIcon={true} title="Pending Orders" />
+      <Heading 
+  leftIcon={true} 
+  title={orderDetails?.status === 'Pending' ? "Pending Orders" : "Order Details"} 
+/>
+
       <ScrollView showsVerticalScrollIndicator={false}>
         <View style={styles.paddingContainer}>
           <View style={styles.header}>
