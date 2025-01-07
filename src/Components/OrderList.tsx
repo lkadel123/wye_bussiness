@@ -227,7 +227,7 @@ export default function LiveOrdersScreen() {
             <Text style={styles.Logouttext}>Logout</Text>
           </TouchableOpacity>
         </View>
-        <View style={styles.datePickerContainer}>
+        {/* <View style={styles.datePickerContainer}>
           <TouchableOpacity
             style={styles.dateBox}
             onPress={() => setStartDatePickerVisible(true)}>
@@ -240,9 +240,9 @@ export default function LiveOrdersScreen() {
             onPress={() => setEndDatePickerVisible(true)}>
             <Text style={styles.dateText}>End Date: {formatDate(endDate)}</Text>
           </TouchableOpacity>
-        </View>
+        </View> */}
 
-        {isStartDatePickerVisible && (
+        {/* {isStartDatePickerVisible && (
           <DateTimePicker
             value={startDate}
             mode="date"
@@ -258,7 +258,7 @@ export default function LiveOrdersScreen() {
           />
         )}
 
-        {/* End Date Picker */}
+
         {isEndDatePickerVisible && (
           <DateTimePicker
             value={endDate}
@@ -273,7 +273,7 @@ export default function LiveOrdersScreen() {
               )
             }
           />
-        )}
+        )} */}
 
         {loading ? (
           <ActivityIndicator size="large" color={color.black} />

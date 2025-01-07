@@ -13,6 +13,7 @@ import Resturant from '../Components/Profile';
 import Category from '../Components/Categrory';
 import ResturantTwo from '../Components/ResturantTwo';
 import EditMainu from '../Components/EditMainu';
+import ConditionalPageTwo from '../Components/ConditionlRenderTwo';
 
 
 export default function AppStack() {
@@ -35,6 +36,10 @@ export default function AppStack() {
       <Stack.Screen name="Category" component={Category} />
       <Stack.Screen name="EditMainu" component={EditMainu} />
       <Stack.Screen name="ResturantTwo" component={ResturantTwo} />
+      <Stack.Screen name="ConditionalPageTwo" component={ConditionalPageTwo} />
+
+      
+
 
     </Stack.Navigator>
   );

@@ -244,7 +244,7 @@ export default function Category() {
           <Icon name="arrow-back" size={24} color={color.black} />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>Restaurant Menu</Text>
-        <Text style={styles.header}>{name}</Text>
+        {/* <Text style={styles.header}>{name}</Text> */}
         <Text style={styles.header}></Text>
       </View>
       {loading ? (

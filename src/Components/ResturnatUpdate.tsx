@@ -138,7 +138,7 @@ export default function RestaurantUpdate() {
         </View>
 
         {/* Phone 1 */}
-        <View style={styles.formGroup}>
+        {/* <View style={styles.formGroup}>
           <Text style={styles.label}>Phone 1</Text>
           <TextInput
             style={styles.input}
@@ -150,7 +150,6 @@ export default function RestaurantUpdate() {
           {errors.phone1 && <Text style={styles.error}>{errors.phone1}</Text>}
         </View>
 
-        {/* Phone 2 */}
         <View style={styles.formGroup}>
           <Text style={styles.label}>Phone 2 (Optional)</Text>
           <TextInput
@@ -160,7 +159,7 @@ export default function RestaurantUpdate() {
             value={formData.phone2}
             onChangeText={value => handleInputChange('phone2', value)}
           />
-        </View>
+        </View> */}
 
         {/* Status */}
         <View style={styles.formGroup}>
@@ -170,7 +169,7 @@ export default function RestaurantUpdate() {
             value={formData.status}
           >
             <RadioButton.Item label="Open" value="Open" />
-            <RadioButton.Item label="Closed" value="Closed" />
+            <RadioButton.Item label="Closed Today" value="Closed" />
           </RadioButton.Group>
           {errors.status && <Text style={styles.error}>{errors.status}</Text>}
         </View>

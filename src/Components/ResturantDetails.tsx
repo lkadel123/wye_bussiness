@@ -130,6 +130,23 @@ export default function RestaurantDetails() {
               }>
               <Text style={styles.updateButtonText}>Update Restaurant</Text>
             </TouchableOpacity>
+            <TouchableOpacity
+              style={styles.updateButton}
+              onPress={() =>
+                navigation.navigate('ConditionalPageTwo', {
+                  id: panel.id,
+                  phone: panel.phone1,
+                  phonetwo: panel.phone2,
+                  name: panel.owner,
+                  status: panel.status,
+                  deliveryType: panel.delivery_type,
+                  email:panel.email_address,
+                })
+              }>
+              <Text style={styles.updateButtonText}>Update Menu</Text>
+            </TouchableOpacity>
+            <Text style={{color:color.black,marginTop:10}}>SUPPORT:
+            For Hour changes, menu updates, or any other profile support - call or text us at 718-xxx-xxxx... </Text>
           </View>
         ))}
       </ScrollView>

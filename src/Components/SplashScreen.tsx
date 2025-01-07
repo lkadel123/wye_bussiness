@@ -50,7 +50,7 @@ export default function SplashScreen() {
   return (
     <View style={styles.container}>
       <Statusbar backgroundColor={color.white} />
-      <Image resizeMode="contain" source={require('../assets/img/logo..png')} />
+      <Image style={{width:1.2,alignSelf:"center"}} resizeMode="contain" source={require('../assets/img/logo.jpg')} />
     </View>
   );
 }

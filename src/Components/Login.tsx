@@ -105,7 +105,7 @@ console.log(deviceName,"this is device name")
       <Image
         style={styles.imageContainer}
         resizeMode="contain"
-        source={require('../assets/img/logo..png')}
+        source={require('../assets/img/logo.jpg')}
       />
       <View style={styles.shadowBox}>
         <View style={styles.watchContainers}>
