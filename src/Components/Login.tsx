@@ -1,23 +1,30 @@
-import React, { useEffect, useState } from 'react';
-import { View, Image, Text, TextInput, TouchableOpacity, Alert, StyleSheet } from 'react-native';
+import React, {useEffect, useState} from 'react';
+import {
+  View,
+  Image,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  Alert,
+  StyleSheet,
+} from 'react-native';
 import axios from 'axios';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { CommonActions, useNavigation } from '@react-navigation/native';
+import {CommonActions, useNavigation} from '@react-navigation/native';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import messaging from '@react-native-firebase/messaging';
-import { getDeviceName } from 'react-native-device-info'; // Importing getDeviceName
-import { useLogin } from '../context/LoginProvider';
+import {getDeviceName} from 'react-native-device-info'; // Importing getDeviceName
+import {useLogin} from '../context/LoginProvider';
 import Button from '../common/component/Button';
 import Input from '../common/component/TextInput';
 import Statusbar from '../common/component/Statusbar';
-import { requestUserPermission } from '../Utils/PushNotification';
+import {requestUserPermission} from '../Utils/PushNotification';
 import color from '../common/consts/color';
-import { WIDTH } from '../common/consts/config';
-import { fontSizes, spacingSizes } from '../common/consts/size';
-
+import {WIDTH} from '../common/consts/config';
+import {fontSizes, spacingSizes} from '../common/consts/size';
 
 export default function Login() {
-  const { setIsLoggedIn, setUser } = useLogin();
+  const {setIsLoggedIn, setUser} = useLogin();
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [usernameError, setUsernameError] = useState('');
@@ -31,9 +38,9 @@ export default function Login() {
   const getFCMToken = async () => {
     let token = await messaging().getToken();
     setFcmToken(token);
-    console.log(token, "my token");
+    console.log(token, 'my token');
   };
-console.log(deviceName,"this is device name")
+  console.log(deviceName, 'this is device name');
   const getDeviceDetails = async () => {
     const name = await getDeviceName(); // Fetch device name
     setDeviceName(name);
@@ -67,29 +74,36 @@ console.log(deviceName,"this is device name")
           password,
           device_id: fcmToken,
           device_name: deviceName,
-        }
+        },
       );
       console.log('Response:', response.data);
-      if (response.status === 200 && response.data.result && response.data.result[0]) {
-        const { token } = response.data.result[0];
+      if (
+        response.status === 200 &&
+        response.data.result &&
+        response.data.result[0]
+      ) {
+        const {token} = response.data.result[0];
         await AsyncStorage.setItem('token', token);
         await AsyncStorage.setItem('isLogin', 'true');
 
         console.log('Token saved:', token);
 
-        setUser(response.data.result); 
+        setUser(response.data.result);
         setIsLoggedIn(true);
         navigation.dispatch(
           CommonActions.reset({
             index: 0,
-            routes: [{ name: 'BottomTab' }],
-          })
+            routes: [{name: 'BottomTab'}],
+          }),
         );
       } else {
         Alert.alert('Error', 'Login failed. Please check your credentials.');
       }
     } catch (error: any) {
-      console.error('Login error:', error.response ? error.response.data : error);
+      console.error(
+        'Login error:',
+        error.response ? error.response.data : error,
+      );
     } finally {
       setLoading(false);
     }
@@ -97,7 +111,7 @@ console.log(deviceName,"this is device name")
   useEffect(() => {
     requestUserPermission();
     getFCMToken();
-    getDeviceDetails(); 
+    getDeviceDetails();
   }, []);
   return (
     <View style={styles.container}>
@@ -112,12 +126,14 @@ console.log(deviceName,"this is device name")
           <View>
             <Input
               inputProps={{
-                placeholder: 'Enter your username', 
+                placeholder: 'Enter your username',
                 value: username,
                 onChangeText: setUsername,
               }}
             />
-            {usernameError ? <Text style={styles.errorText}>{usernameError}</Text> : null}
+            {usernameError ? (
+              <Text style={styles.errorText}>{usernameError}</Text>
+            ) : null}
             <View style={styles.passwordContainer}>
               <TextInput
                 style={styles.inputPassword}
@@ -137,7 +153,9 @@ console.log(deviceName,"this is device name")
                 />
               </TouchableOpacity>
             </View>
-            {passwordError ? <Text style={styles.errorText}>{passwordError}</Text> : null}
+            {passwordError ? (
+              <Text style={styles.errorText}>{passwordError}</Text>
+            ) : null}
           </View>
         </View>
         <Button
@@ -150,7 +168,6 @@ console.log(deviceName,"this is device name")
     </View>
   );
 }
-
 
 const styles = StyleSheet.create({
   container: {

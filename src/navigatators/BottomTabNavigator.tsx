@@ -29,7 +29,7 @@ export default function BottomNavigationTab() {
           },
           tabBarStyle: {
             // backgroundColor: '#1977A7',
-            height: 60,
+            height: 80,
             borderWidth: 1,
             borderTopLeftRadius: spacingSizes.mediumLarge,
             borderTopRightRadius: spacingSizes.mediumLarge,
@@ -95,7 +95,7 @@ export default function BottomNavigationTab() {
 }
 const styles = StyleSheet.create({
   logo: {
-    height: 20,
-    width: 20,
+    height: 40,
+    width: 40,
   },
 });
