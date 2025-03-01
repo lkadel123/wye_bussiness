@@ -36,7 +36,6 @@ export default function BottomNavigationTab() {
             borderColor:color.mahndi
           },
         }}>
-       
         <BottomTab.Screen
           name="OrderPage"
           component={OrderList}

@@ -13,7 +13,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import {CommonActions, useNavigation} from '@react-navigation/native';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import messaging from '@react-native-firebase/messaging';
-import {getDeviceName} from 'react-native-device-info'; // Importing getDeviceName
+import {getDeviceName} from 'react-native-device-info';
 import {useLogin} from '../context/LoginProvider';
 import Button from '../common/component/Button';
 import Input from '../common/component/TextInput';
@@ -24,6 +24,7 @@ import {WIDTH} from '../common/consts/config';
 import {fontSizes, spacingSizes} from '../common/consts/size';
 
 export default function Login() {
+  const navigation = useNavigation<any>();
   const {setIsLoggedIn, setUser} = useLogin();
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
@@ -32,8 +33,7 @@ export default function Login() {
   const [loading, setLoading] = useState(false);
   const [passwordVisible, setPasswordVisible] = useState(false);
   const [fcmToken, setFcmToken] = useState<any>('');
-  const [deviceName, setDeviceName] = useState(''); // Add device name state
-  const navigation = useNavigation<any>();
+  const [deviceName, setDeviceName] = useState(''); 
 
   const getFCMToken = async () => {
     let token = await messaging().getToken();
@@ -42,18 +42,14 @@ export default function Login() {
   };
   console.log(deviceName, 'this is device name');
   const getDeviceDetails = async () => {
-    const name = await getDeviceName(); // Fetch device name
+    const name = await getDeviceName(); 
     setDeviceName(name);
   };
 
   const handleLogin = async () => {
     let valid = true;
-
-    // Reset error messages
     setUsernameError('');
     setPasswordError('');
-
-    // Validate username and password
     if (!username || username.length < 3) {
       setUsernameError('Username must be at least 3 characters.');
       valid = false;
