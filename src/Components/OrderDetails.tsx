@@ -126,38 +126,71 @@ export default function OrderDetails() {
     setLoading(true);
     try {
       const storedToken = await AsyncStorage.getItem('token');
-      const response = await fetch(
-        'https://alwayschow.com/api/owner-accept-order',
-        {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            Token: storedToken,
-          },
-          body: JSON.stringify({orderid: orderDetails?.id, type: actionType}),
+      const Api_Token = 'a3f9b8c1d6e7f2a!@5c@#6d7e8f#1HP16c&WR3d4&%fGB7b8c9TGYf2';
+  
+      if (!storedToken) {
+        ToastAndroid.showWithGravity(
+          'User not authenticated. Please log in.',
+          ToastAndroid.LONG,
+          ToastAndroid.CENTER,
+        );
+        return;
+      }
+  
+      const url = 'https://alwayschow.com/api/owner-accept-order';
+      const verb = 'POST';
+  
+      // ✅ Construct request body
+      const requestBody = {
+        orderid: orderDetails?.id,
+        type: actionType,
+      };
+      console.log(requestBody, 'Request Body');
+  
+      // ✅ Convert body to JSON and generate MD5 hash
+      const jsonBody = JSON.stringify(requestBody);
+      const md5Body = CryptoJS.MD5(jsonBody).toString();
+      console.log(md5Body, 'MD5 Hash');
+  
+      // ✅ Construct the string for hashing
+      const stringToHash = `${verb}\n${url}\n${md5Body}`;
+      console.log(stringToHash, 'String to Hash');
+  
+      // ✅ Generate HMAC-SHA256 hash
+      const hash = CryptoJS.HmacSHA256(stringToHash, Api_Token).toString();
+      const base64Hash = CryptoJS.enc.Base64.stringify(CryptoJS.enc.Utf8.parse(hash));
+      console.log('Authorization Header:', `Bearer ${base64Hash}`);
+  
+      // ✅ API Call
+      const response = await fetch(url, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          apiToken: base64Hash,
+          Token: storedToken,
         },
-      );
-
+        body: jsonBody,
+      });
+  
       const result = await response.json();
-
-      // Check for cancel_order_popup when actionType is 'Cancel'
-      // if (actionType === 'Cancel' && orderData.cancel_order_popup) {
-      //   Alert.alert(
-      //     'Cancel Confirmation',
-      //     orderData.cancel_order_popup, // Message from the API
-      //     [{text: 'OK'}],
-      //   );
-      // }
-
+      console.log(result, 'API Response');
+  
+      if (!response.ok) {
+        throw new Error(result.message || 'Failed to perform order action');
+      }
+  
+      // ✅ Refresh Order Details
       fetchOrderDetails();
+  
       ToastAndroid.showWithGravity(
         result.message || 'Order action completed successfully',
         ToastAndroid.LONG,
         ToastAndroid.CENTER,
       );
-    } catch (error) {
+    } catch (error: any) {
+      console.error('Error performing order action:', error);
       ToastAndroid.showWithGravity(
-        'Network or server error occurred',
+        error.message || 'Network or server error occurred',
         ToastAndroid.LONG,
         ToastAndroid.CENTER,
       );

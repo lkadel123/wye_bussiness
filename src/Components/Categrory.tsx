@@ -93,7 +93,7 @@ export default function Category() {
         console.log(menus, '&&&&&&&&&&&&&&&&&');
         console.log(menus, 'this is menu');
       } else {
-        Alert.alert('Error', 'No restaurant details found.');
+        // Alert.alert('Error', 'No restaurant details found.');
       }
     } catch (error) {
       console.error('Error fetching menus:', error);
