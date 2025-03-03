@@ -15,6 +15,7 @@ import DateTimePicker from '@react-native-community/datetimepicker';
 import { spacingSizes } from '../common/consts/size';
 import { requestUserPermission } from '../Utils/PushNotification';
 import messaging from '@react-native-firebase/messaging';
+import CryptoJS from 'crypto-js';
 
 export default function OrderPage() {
   const navigation = useNavigation<any>();
@@ -62,22 +63,48 @@ export default function OrderPage() {
     } else {
       setRefreshing(true);
     }
-    const storedToken = await AsyncStorage.getItem('token');
+  
     try {
-      const response = await fetch('https://alwayschow.com/api/owner-orders', {
+      const storedToken = await AsyncStorage.getItem('token');
+      if (!storedToken) {
+        throw new Error('Token not found');
+      }
+  
+      const url = 'https://alwayschow.com/api/owner-orders';
+      const verb = 'POST';
+  
+      // Request body
+      const requestBody = {
+        startDate: startDate.toISOString().split('T')[0],
+        endDate: endDate.toISOString().split('T')[0],
+      };
+  
+      // Convert body to JSON and generate MD5 hash
+      const jsonBody = JSON.stringify(requestBody);
+      const md5Body = CryptoJS.MD5(jsonBody).toString();
+  
+      // Construct string for hashing
+      const stringToHash = `${verb}\n${url}\n${md5Body}`;
+      const hash = CryptoJS.HmacSHA256(stringToHash, storedToken).toString();
+      const base64Hash = CryptoJS.enc.Base64.stringify(CryptoJS.enc.Utf8.parse(hash));
+  
+      console.log('Authorization Header:', `Bearer ${base64Hash}`);
+  
+      // API Call
+      const response = await fetch(url, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
+          Apitoken: base64Hash,
           Token: storedToken,
         },
-        body: JSON.stringify({
-          startDate: startDate.toISOString().split('T')[0],
-          endDate: endDate.toISOString().split('T')[0],
-        }),
+        body: jsonBody,
       });
+  
       if (!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}`);
       }
+  
       const data = await response.json();
       setLiveOrders(data.result);
     } catch (error) {

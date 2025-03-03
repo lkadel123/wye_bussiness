@@ -17,7 +17,7 @@ import Icon from 'react-native-vector-icons/Ionicons';
 import color from '../common/consts/color';
 import {spacingSizes} from '../common/consts/size';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-
+import CryptoJS from 'crypto-js';
 export default function RestaurantUpdate() {
   const navigation = useNavigation();
   const route = useRoute<any>();
@@ -56,10 +56,13 @@ export default function RestaurantUpdate() {
     return newErrors;
   };
 
+
+
   const handleUpdate = async () => {
     const formErrors = validateForm();
     setErrors(formErrors);
     if (Object.keys(formErrors).length > 0) return;
+  
     const filteredData = {
       ...formData,
       status: formData.status || route.params.status,
@@ -75,17 +78,29 @@ export default function RestaurantUpdate() {
         return;
       }
   
-      const response = await fetch(
-        'https://alwayschow.com/api/restaurant-update',
-        {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            Token: storedToken,
-          },
-          body: JSON.stringify(filteredData),
+      const url = 'https://alwayschow.com/api/restaurant-update';
+      const verb = 'POST';
+  
+      // Convert body to JSON and generate MD5 hash
+      const jsonBody = JSON.stringify(filteredData);
+      const md5Body = CryptoJS.MD5(jsonBody).toString();
+  
+      // Construct string for hashing
+      const stringToHash = `${verb}\n${url}\n${md5Body}`;
+      const hash = CryptoJS.HmacSHA256(stringToHash, storedToken).toString();
+      const base64Hash = CryptoJS.enc.Base64.stringify(CryptoJS.enc.Utf8.parse(hash));
+  
+      console.log('Authorization Header:', `Bearer ${base64Hash}`);
+  
+      const response = await fetch(url, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+         apiToken:base64Hash,
+         Token:storedToken
         },
-      );
+        body: jsonBody,
+      });
   
       const data = await response.json();
       console.log('API Response:', data);
@@ -101,6 +116,7 @@ export default function RestaurantUpdate() {
       Alert.alert('Error', 'An error occurred. Please try again later.');
     }
   };
+  
   
   return (
     <>

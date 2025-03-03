@@ -16,6 +16,7 @@ import {spacingSizes} from '../common/consts/size';
 import {useNavigation, useRoute} from '@react-navigation/native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import EvilIcons from 'react-native-vector-icons/EvilIcons';
+import CryptoJS from 'crypto-js';
 const {width} = Dimensions.get('window');
 
 interface Item {
@@ -54,18 +55,46 @@ export default function Category() {
     setLoading(true);
     try {
       const storedToken = await AsyncStorage.getItem('token');
-      const response = await fetch('https://alwayschow.com/api/get-menu', {
+      if (!storedToken) {
+        Alert.alert('Error', 'User not authenticated. Please log in.');
+        return;
+      }
+  
+      const url = 'https://alwayschow.com/api/get-menu';
+      const verb = 'POST';
+  
+      // Request body
+      const requestBody = { rid: id };
+      const jsonBody = JSON.stringify(requestBody);
+  
+      // Generate MD5 hash of request body
+      const md5Body = CryptoJS.MD5(jsonBody).toString();
+  
+      // Construct the string for hashing
+      const stringToHash = `${verb}\n${url}\n${md5Body}`;
+      const hash = CryptoJS.HmacSHA256(stringToHash, storedToken).toString();
+      const base64Hash = CryptoJS.enc.Base64.stringify(CryptoJS.enc.Utf8.parse(hash));
+  
+      console.log('Authorization Header:', `Bearer ${base64Hash}`);
+  
+      // API Call
+      const response = await fetch(url, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          Token: storedToken || '',
+          apiToken: base64Hash,
+          Token: storedToken,
         },
-        body: JSON.stringify({rid: id}),
+        body: jsonBody,
       });
+  
+      if (!response.ok) {
+        throw new Error(`Server error! Status: ${response.status}`);
+      }
+  
       const data = await response.json();
       if (data?.status === 'done' && data?.result) {
         setMenus(data.result);
-
         console.log(menus, '&&&&&&&&&&&&&&&&&');
         console.log(menus, 'this is menu');
       } else {
@@ -78,7 +107,7 @@ export default function Category() {
       setLoading(false);
     }
   };
-
+  
   useEffect(() => {
     fetchMenus();
   }, []);

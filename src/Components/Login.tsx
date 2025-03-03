@@ -22,6 +22,7 @@ import {requestUserPermission} from '../Utils/PushNotification';
 import color from '../common/consts/color';
 import {WIDTH} from '../common/consts/config';
 import {fontSizes, spacingSizes} from '../common/consts/size';
+import CryptoJS from 'crypto-js';
 
 export default function Login() {
   const navigation = useNavigation<any>();
@@ -33,7 +34,7 @@ export default function Login() {
   const [loading, setLoading] = useState(false);
   const [passwordVisible, setPasswordVisible] = useState(false);
   const [fcmToken, setFcmToken] = useState<any>('');
-  const [deviceName, setDeviceName] = useState(''); 
+  const [deviceName, setDeviceName] = useState('');
 
   const getFCMToken = async () => {
     let token = await messaging().getToken();
@@ -42,48 +43,61 @@ export default function Login() {
   };
   console.log(deviceName, 'this is device name');
   const getDeviceDetails = async () => {
-    const name = await getDeviceName(); 
+    const name = await getDeviceName();
     setDeviceName(name);
   };
-
   const handleLogin = async () => {
-    let valid = true;
     setUsernameError('');
     setPasswordError('');
+
     if (!username || username.length < 3) {
       setUsernameError('Username must be at least 3 characters.');
-      valid = false;
+      return;
     }
     if (!password) {
       setPasswordError('Please enter your password.');
-      valid = false;
+      return;
     }
 
-    if (!valid) return; // Stop if validation fails
     setLoading(true);
 
+    // Static API Token (same as PHP hToken)
+    const Api_Token = 'a3f9b8c1d6e7f2a4b5c6d7e8f9a1HP16c3d4e5f6a7b8c9d0e1f2';
+
+    // Create request body
+    const body = {
+      username,
+      password,
+      device_id: fcmToken,
+      device_name: deviceName,
+    };
+
+    const jsonBody = JSON.stringify(body);
+    const md5Body = CryptoJS.MD5(jsonBody).toString();
+    const url = 'https://alwayschow.com/api/owner-login';
+    const verb = 'POST';
+
+    const stringToHash = `${verb}\n${url}\n${md5Body}`;
+    const hash = CryptoJS.HmacSHA256(stringToHash, Api_Token).toString();
+    const base64Hash = CryptoJS.enc.Base64.stringify(
+      CryptoJS.enc.Utf8.parse(hash),
+    );
+
+    console.log('Authorization Header:', `Bearer ${base64Hash}`); // Debugging
+    console.log(base64Hash, 'this is token');
+    console.log(Api_Token, 'this is newtoken');
     try {
-      const response = await axios.post(
-        'https://alwayschow.com/api/owner-login',
-        {
-          username,
-          password,
-          device_id: fcmToken,
-          device_name: deviceName,
+      const response = await axios.post(url, body, {
+        headers: {
+          Apitoken: base64Hash,
+          'Content-Type': 'application/json',
         },
-      );
+      });
       console.log('Response:', response.data);
-      if (
-        response.status === 200 &&
-        response.data.result &&
-        response.data.result[0]
-      ) {
+      if (response.status === 200 && response.data.result) {
         const {token} = response.data.result[0];
         await AsyncStorage.setItem('token', token);
         await AsyncStorage.setItem('isLogin', 'true');
-
-        console.log('Token saved:', token);
-
         setUser(response.data.result);
         setIsLoggedIn(true);
         navigation.dispatch(

@@ -7,6 +7,7 @@ import {
   ActivityIndicator,
   TouchableOpacity,
   StatusBar,
+  Alert,
 } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import CustomStatusBar from '../common/component/Statusbar';
@@ -15,32 +16,63 @@ import { fontSizes, spacingSizes } from '../common/consts/size';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { HEIGHT } from '../common/consts/config';
 import { Image } from 'react-native';
+import CryptoJS from 'crypto-js';
 
 export default function ResturantTwo() {
   const navigation = useNavigation<any>();
   const [loading, setLoading] = useState(false);
   const [restaurants, setRestaurants] = useState<any>([]);
 
+
   const fetchRestaurantDetails = async () => {
     setLoading(true);
     try {
       const storedToken = await AsyncStorage.getItem('token');
-      const response = await fetch('https://alwayschow.com/api/restaurant-list', {
+      if (!storedToken) {
+        Alert.alert('Error', 'User not authenticated. Please log in.');
+        return;
+      }
+  
+      const url = 'https://alwayschow.com/api/restaurant-list';
+      const verb = 'POST';
+  
+      // Request body (empty in this case)
+      const requestBody = {};
+  
+      // Convert body to JSON and generate MD5 hash
+      const jsonBody = JSON.stringify(requestBody);
+      const md5Body = CryptoJS.MD5(jsonBody).toString();
+  
+      // Construct string for hashing
+      const stringToHash = `${verb}\n${url}\n${md5Body}`;
+      const hash = CryptoJS.HmacSHA256(stringToHash, storedToken).toString();
+      const base64Hash = CryptoJS.enc.Base64.stringify(CryptoJS.enc.Utf8.parse(hash));
+  
+      console.log('Authorization Header:', `Bearer ${base64Hash}`);
+  
+      // API Call
+      const response = await fetch(url, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          Token: storedToken,
+          Authorization: `Bearer ${base64Hash}`,
+          Token:storedToken
         },
+        body: jsonBody,
       });
+  
       if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`);
+        throw new Error(`Server error! Status: ${response.status}`);
       }
+  
       const data = await response.json();
       if (data?.status === 'done') {
-        setRestaurants(data.result); // Accessing the array within `result`
+        setRestaurants(data.result);
+        console.log('Restaurant list fetched successfully:', data.result);
       }
     } catch (error) {
       console.error('Error fetching restaurant details:', error);
+      Alert.alert('Error', 'Failed to fetch restaurant details. Please try again.');
     } finally {
       setLoading(false);
     }

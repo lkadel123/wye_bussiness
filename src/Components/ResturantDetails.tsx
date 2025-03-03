@@ -9,6 +9,9 @@ import {
   Alert,
   Linking,
 } from 'react-native';
+import CryptoJS from 'crypto-js';
+
+
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
   useRoute,
@@ -34,33 +37,49 @@ export default function RestaurantDetails() {
         Alert.alert('Error', 'User not authenticated. Please log in.');
         return;
       }
-      const response = await fetch(
-        'https://alwayschow.com/api/restaurant-detail',
-        {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            Token: storedToken,
-          },
-          body: JSON.stringify({rid: id}),
+  
+      const url = 'https://alwayschow.com/api/restaurant-detail';
+      const verb = 'POST';
+  
+      // Request body
+      const requestBody = { rid: id };
+  
+      // Convert body to JSON and generate MD5 hash
+      const jsonBody = JSON.stringify(requestBody);
+      const md5Body = CryptoJS.MD5(jsonBody).toString();
+  
+      // Construct string for hashing
+      const stringToHash = `${verb}\n${url}\n${md5Body}`;
+      const hash = CryptoJS.HmacSHA256(stringToHash, storedToken).toString();
+      const base64Hash = CryptoJS.enc.Base64.stringify(CryptoJS.enc.Utf8.parse(hash));
+  
+      console.log('Authorization Header:', `Bearer ${base64Hash}`);
+  
+      // API Call
+      const response = await fetch(url, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Apitoken: base64Hash,
+          Token: storedToken,
         },
-      );
+        body: jsonBody,
+      });
+  
       if (!response.ok) {
-        throw new Error(`server error! Status: ${response.status}`);
+        throw new Error(`Server error! Status: ${response.status}`);
       }
+  
       const data = await response.json();
       if (data?.status === 'done' && data?.result) {
         setRestaurant(data.result);
-        console.log(restaurant, 'jdhfjksgfhdgsfhfghggh');
+        console.log(restaurant, 'Restaurant details fetched successfully.');
       } else {
         Alert.alert('Error', 'No restaurant menu found.');
       }
     } catch (error) {
       console.error('Error fetching restaurant details:', error);
-      Alert.alert(
-        'Error',
-        'Failed to fetch restaurant details. Please try again.',
-      );
+      Alert.alert('Error', 'Failed to fetch restaurant details. Please try again.');
     } finally {
       setLoading(false);
     }

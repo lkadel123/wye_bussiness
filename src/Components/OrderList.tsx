@@ -19,6 +19,8 @@ import {useFocusEffect, useNavigation} from '@react-navigation/native';
 import {requestUserPermission} from '../Utils/PushNotification';
 import messaging from '@react-native-firebase/messaging';
 import {useLogin} from '../context/LoginProvider';
+import CryptoJS from 'crypto-js';
+
 import { WIDTH } from '../common/consts/config';
 export default function LiveOrdersScreen() {
   const navigation = useNavigation<any>();
@@ -63,23 +65,45 @@ export default function LiveOrdersScreen() {
     setLoading(true);
     try {
       const storedToken = await AsyncStorage.getItem('token');
-      const response = await fetch(
-        'https://alwayschow.com/api/owner-pending-orders',
-        {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            Token: storedToken,
-          },
-          body: JSON.stringify({
-            startDate: startDate.toISOString().split('T')[0],
-            endDate: endDate.toISOString().split('T')[0],
-          }),
+      if (!storedToken) {
+        throw new Error('Token not found');
+      }
+  
+      const url = 'https://alwayschow.com/api/owner-pending-orders';
+      const verb = 'POST';
+  
+      // Request body
+      const requestBody = {
+        startDate: startDate.toISOString().split('T')[0],
+        endDate: endDate.toISOString().split('T')[0],
+      };
+  
+      // Convert body to JSON string and generate MD5 hash
+      const jsonBody = JSON.stringify(requestBody);
+      const md5Body = CryptoJS.MD5(jsonBody).toString();
+  
+      // Construct hash string
+      const stringToHash = `${verb}\n${url}\n${md5Body}`;
+      const hash = CryptoJS.HmacSHA256(stringToHash, storedToken).toString();
+      const base64Hash = CryptoJS.enc.Base64.stringify(CryptoJS.enc.Utf8.parse(hash));
+  
+      console.log('Authorization Header:', `Bearer ${base64Hash}`);
+  
+      // API Call
+      const response = await fetch(url, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          apiToken: base64Hash,
+          Token: storedToken,
         },
-      );
+        body: jsonBody,
+      });
+  
       if (!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}`);
       }
+  
       const data = await response.json();
       setLiveOrders(data.result);
       console.log(liveOrders, '&&&&&&&&');
