@@ -18,7 +18,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import Heading from '../common/component/Heading';
 import Statusbar from '../common/component/Statusbar';
 import {WIDTH} from '../common/consts/config';
-
+import CryptoJS from 'crypto-js';
 type OrderDetailsType = {
   id: string;
   fname: string;
@@ -60,31 +60,57 @@ export default function OrderDetails() {
 
   const fetchOrderDetails = async () => {
     try {
+      const Api_Token = 'a3f9b8c1d6e7f2a!@5c@#6d7e8f#1HP16c&WR3d4&%fGB7b8c9TGYf2';
       const storedToken = await AsyncStorage.getItem('token');
-      const response = await fetch(
-        'https://alwayschow.com/api/owner-order-view',
-        {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            Token: storedToken,
-          },
-          body: JSON.stringify({orderid}),
-        },
-      );
-      if (!response.ok) {
-        const data = await response.json();
-        throw new Error(data.message || 'Failed to fetch order details');
+      if (!storedToken) {
+        throw new Error('Token not found');
       }
+  
+      const url = 'https://alwayschow.com/api/owner-order-view';
+      const verb = 'POST';
+  
+      // Convert request body to JSON and generate MD5 hash
+      const requestBody = { orderid };
+      const jsonBody = JSON.stringify(requestBody);
+      console.log("📌 JSON Body:", jsonBody);
+  
+      const md5Body = CryptoJS.MD5(jsonBody).toString();
+      console.log("🔢 MD5 Hash of Body:", md5Body);
+  
+      // Construct string for hashing
+      const stringToHash = `${verb}\n${url}\n${md5Body}`;
+      console.log("🔗 String to Hash:", stringToHash);
+  
+      // Generate HMAC-SHA256 hash and encode in Base64
+      const hash = CryptoJS.HmacSHA256(stringToHash, Api_Token).toString();
+      const base64Hash = CryptoJS.enc.Base64.stringify(CryptoJS.enc.Utf8.parse(hash));
+      console.log("📡 Authorization Header:", `Bearer ${base64Hash}`);
+  
+      // API Call
+      const response = await fetch(url, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          apiToken:base64Hash,
+          Token:storedToken
+        },
+        body: jsonBody,
+      });
+  
       const data = await response.json();
-      setOrderData(data);
-      console.log(orderData, 'this is response  ');
-      setOrderDetails(data.result[0]);
-    } catch (error: any) {
+      console.log('📦 API Response:', data);
+  
+      if (data?.status === 'done') {
+        setOrderData(data);
+        setOrderDetails(data.result[0]);
+      } else {
+        throw new Error(data?.message || 'Failed to fetch order details');
+      }
+    } catch (error:any) {
       ToastAndroid.showWithGravity(
         error.message || 'Network error occurred',
         ToastAndroid.LONG,
-        ToastAndroid.CENTER,
+        ToastAndroid.CENTER
       );
     } finally {
       setLoading(false);

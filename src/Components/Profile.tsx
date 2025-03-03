@@ -16,6 +16,7 @@ import color from '../common/consts/color';
 import {fontSizes, spacingSizes} from '../common/consts/size';
 import {HEIGHT} from '../common/consts/config';
 import RestaurantDetails from './ResturantDetails';
+import CryptoJS from 'crypto-js';
 
 export default function Resturant() {
   const navigation = useNavigation<any>();
@@ -25,27 +26,54 @@ export default function Resturant() {
   const fetchRestaurantDetails = async () => {
     setLoading(true);
     try {
+      const Api_Token = 'a3f9b8c1d6e7f2a!@5c@#6d7e8f#1HP16c&WR3d4&%fGB7b8c9TGYf2';
+
       const storedToken = await AsyncStorage.getItem('token');
-      const response = await fetch(
-        'https://alwayschow.com/api/restaurant-list',
-        {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            Token: storedToken,
-          },
-        },
-      );
-      if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`);
+      if (!storedToken) {
+        throw new Error('Token not found');
       }
+  
+      const url = 'https://alwayschow.com/api/restaurant-list';
+      const verb = 'POST';
+  
+      // Empty body but still generate MD5 hash
+      const jsonBody = JSON.stringify({});
+      console.log("📌 JSON Body:", jsonBody);
+  
+      const md5Body = CryptoJS.MD5(jsonBody).toString();
+      console.log("🔢 MD5 Hash of Body:", md5Body);
+  
+      // Construct string for hashing
+      const stringToHash = `${verb}\n${url}\n${md5Body}`;
+      console.log("🔗 String to Hash:", stringToHash);
+  
+      // Generate HMAC-SHA256 hash and encode in Base64
+      const hash = CryptoJS.HmacSHA256(stringToHash, Api_Token).toString();
+      const base64Hash = CryptoJS.enc.Base64.stringify(CryptoJS.enc.Utf8.parse(hash));
+      console.log("📡 Authorization Header:", `Bearer ${base64Hash}`);
+  
+      // API Call
+      const response = await fetch(url, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Apitoken: base64Hash,
+          Token: storedToken,
+        },
+        body: jsonBody,
+      });
+  
       const data = await response.json();
+      console.log('📦 API Response:', data);
+  
       if (data?.status === 'done') {
         setRestaurants(data.result);
         console.log(restaurants, 'this is response');
+      } else {
+        throw new Error(data?.message || 'Failed to fetch restaurant details');
       }
     } catch (error) {
-      console.error('Error fetching restaurant details:', error);
+      console.error('❌ Error fetching restaurant details:', error);
     } finally {
       setLoading(false);
     }

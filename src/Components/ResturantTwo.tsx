@@ -28,6 +28,7 @@ export default function ResturantTwo() {
     setLoading(true);
     try {
       const storedToken = await AsyncStorage.getItem('token');
+      const Api_Token = 'a3f9b8c1d6e7f2a!@5c@#6d7e8f#1HP16c&WR3d4&%fGB7b8c9TGYf2';
       if (!storedToken) {
         Alert.alert('Error', 'User not authenticated. Please log in.');
         return;
@@ -37,7 +38,7 @@ export default function ResturantTwo() {
       const verb = 'POST';
   
       // Request body (empty in this case)
-      const requestBody = {};
+      const requestBody = {empty:true};
   
       // Convert body to JSON and generate MD5 hash
       const jsonBody = JSON.stringify(requestBody);
@@ -45,7 +46,7 @@ export default function ResturantTwo() {
   
       // Construct string for hashing
       const stringToHash = `${verb}\n${url}\n${md5Body}`;
-      const hash = CryptoJS.HmacSHA256(stringToHash, storedToken).toString();
+      const hash = CryptoJS.HmacSHA256(stringToHash,Api_Token).toString();
       const base64Hash = CryptoJS.enc.Base64.stringify(CryptoJS.enc.Utf8.parse(hash));
   
       console.log('Authorization Header:', `Bearer ${base64Hash}`);
@@ -55,7 +56,7 @@ export default function ResturantTwo() {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          Authorization: `Bearer ${base64Hash}`,
+          Apitoken: base64Hash,
           Token:storedToken
         },
         body: jsonBody,

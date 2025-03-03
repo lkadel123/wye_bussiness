@@ -13,6 +13,8 @@ export default function ConditionalPageTwo() {
   const fetchRestaurantDetails = async () => {
     setLoading(true);
     try {
+      const Api_Token = 'a3f9b8c1d6e7f2a4b5c6d7e8f9a1HP16c3d4e5f6a7b8c9d0e1f2';
+     
       const storedToken = await AsyncStorage.getItem('token');
       if (!storedToken) {
         Alert.alert('Error', 'User not authenticated. Please log in.');
@@ -23,7 +25,7 @@ export default function ConditionalPageTwo() {
       const verb = 'POST';
   
       // Request body (empty in this case)
-      const requestBody = {};
+      const requestBody = {empty:true};
   
       // Convert body to JSON and generate MD5 hash
       const jsonBody = JSON.stringify(requestBody);
@@ -31,7 +33,7 @@ export default function ConditionalPageTwo() {
   
       // Construct string for hashing
       const stringToHash = `${verb}\n${url}\n${md5Body}`;
-      const hash = CryptoJS.HmacSHA256(stringToHash, storedToken).toString();
+      const hash = CryptoJS.HmacSHA256(stringToHash, Api_Token).toString();
       const base64Hash = CryptoJS.enc.Base64.stringify(CryptoJS.enc.Utf8.parse(hash));
   
       console.log('Authorization Header:', `Bearer ${base64Hash}`);

@@ -72,6 +72,8 @@ export default function RestaurantUpdate() {
     console.log('Filtered Data:', filteredData);
   
     try {
+    const Api_Token = 'a3f9b8c1d6e7f2a!@5c@#6d7e8f#1HP16c&WR3d4&%fGB7b8c9TGYf2';
+      
       const storedToken = await AsyncStorage.getItem('token');
       if (!storedToken) {
         Alert.alert('Error', 'Token not found. Please log in again.');
@@ -87,7 +89,7 @@ export default function RestaurantUpdate() {
   
       // Construct string for hashing
       const stringToHash = `${verb}\n${url}\n${md5Body}`;
-      const hash = CryptoJS.HmacSHA256(stringToHash, storedToken).toString();
+      const hash = CryptoJS.HmacSHA256(stringToHash, Api_Token).toString();
       const base64Hash = CryptoJS.enc.Base64.stringify(CryptoJS.enc.Utf8.parse(hash));
   
       console.log('Authorization Header:', `Bearer ${base64Hash}`);

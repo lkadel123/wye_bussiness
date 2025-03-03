@@ -21,7 +21,7 @@ import messaging from '@react-native-firebase/messaging';
 import {useLogin} from '../context/LoginProvider';
 import CryptoJS from 'crypto-js';
 
-import { WIDTH } from '../common/consts/config';
+import {WIDTH} from '../common/consts/config';
 export default function LiveOrdersScreen() {
   const navigation = useNavigation<any>();
   const {setIsLoggedIn} = useLogin();
@@ -65,30 +65,35 @@ export default function LiveOrdersScreen() {
     setLoading(true);
     try {
       const storedToken = await AsyncStorage.getItem('token');
+      const Api_Token = 'a3f9b8c1d6e7f2a!@5c@#6d7e8f#1HP16c&WR3d4&%fGB7b8c9TGYf2';
+      console.log(storedToken, '8888888888');
       if (!storedToken) {
         throw new Error('Token not found');
       }
-  
+
       const url = 'https://alwayschow.com/api/owner-pending-orders';
       const verb = 'POST';
-  
+
       // Request body
       const requestBody = {
         startDate: startDate.toISOString().split('T')[0],
         endDate: endDate.toISOString().split('T')[0],
       };
-  
+      console.log(requestBody, '1234567890');
       // Convert body to JSON string and generate MD5 hash
       const jsonBody = JSON.stringify(requestBody);
       const md5Body = CryptoJS.MD5(jsonBody).toString();
-  
+      console.log(md5Body, 'this 66666666666');
+
       // Construct hash string
       const stringToHash = `${verb}\n${url}\n${md5Body}`;
-      const hash = CryptoJS.HmacSHA256(stringToHash, storedToken).toString();
-      const base64Hash = CryptoJS.enc.Base64.stringify(CryptoJS.enc.Utf8.parse(hash));
-  
+      const hash = CryptoJS.HmacSHA256(stringToHash, Api_Token).toString();
+      const base64Hash = CryptoJS.enc.Base64.stringify(
+        CryptoJS.enc.Utf8.parse(hash),
+      );
+
       console.log('Authorization Header:', `Bearer ${base64Hash}`);
-  
+
       // API Call
       const response = await fetch(url, {
         method: 'POST',
@@ -99,12 +104,13 @@ export default function LiveOrdersScreen() {
         },
         body: jsonBody,
       });
-  
+
       if (!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}`);
       }
-  
+
       const data = await response.json();
+      console.log(data, '%%%%%%5');
       setLiveOrders(data.result);
       console.log(liveOrders, '&&&&&&&&');
     } catch (error) {
@@ -190,9 +196,11 @@ export default function LiveOrdersScreen() {
               ]}>
               {item.cash_type}
             </Text>
-            {item.delivery_type?(<>
-            <Text style={styles.label}>{item.delivery_type}</Text>
-            </>):null}
+            {item.delivery_type ? (
+              <>
+                <Text style={styles.label}>{item.delivery_type}</Text>
+              </>
+            ) : null}
           </View>
           <View>
             <Text style={styles.orderText}>{item.fname}</Text>
@@ -206,7 +214,7 @@ export default function LiveOrdersScreen() {
             {item.address ? (
               <Text style={styles.label}>{item.address}</Text>
             ) : null}
-              <Text style={styles.label}>{item.phone}</Text>
+            <Text style={styles.label}>{item.phone}</Text>
           </View>
         </View>
         {/* <View style={styles.buttonContainer}>
@@ -430,13 +438,13 @@ const styles = StyleSheet.create({
     color: 'black',
     marginBottom: 8,
     fontWeight: 'bold',
-    width:WIDTH/3
+    width: WIDTH / 3,
   },
   labels: {
     fontSize: 20,
     color: 'red',
     marginBottom: 8,
-    fontWeight:"bold"
+    fontWeight: 'bold',
   },
   Logouttext: {
     color: color.deepBlue,
