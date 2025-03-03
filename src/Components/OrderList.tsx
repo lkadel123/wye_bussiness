@@ -70,10 +70,8 @@ export default function LiveOrdersScreen() {
       if (!storedToken) {
         throw new Error('Token not found');
       }
-
       const url = 'https://alwayschow.com/api/owner-pending-orders';
       const verb = 'POST';
-
       // Request body
       const requestBody = {
         startDate: startDate.toISOString().split('T')[0],

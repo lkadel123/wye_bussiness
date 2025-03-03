@@ -37,7 +37,7 @@ export default function Resturant() {
       const verb = 'POST';
   
       // Empty body but still generate MD5 hash
-      const jsonBody = JSON.stringify({});
+      const jsonBody = JSON.stringify({empty:true});
       console.log("📌 JSON Body:", jsonBody);
   
       const md5Body = CryptoJS.MD5(jsonBody).toString();

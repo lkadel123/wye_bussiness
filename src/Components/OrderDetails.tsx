@@ -49,7 +49,7 @@ type OrderDetailsType = {
 
 export default function OrderDetails() {
   const route = useRoute<any>();
-  const {orderid} = route.params; // Destructure orderid correctly
+  const {orderid} = route.params; 
   const [orderDetails, setOrderDetails] = useState<any | null>(null);
   const [loading, setLoading] = useState(true);
   const [orderData, setOrderData] = useState<any>();
@@ -65,28 +65,18 @@ export default function OrderDetails() {
       if (!storedToken) {
         throw new Error('Token not found');
       }
-  
       const url = 'https://alwayschow.com/api/owner-order-view';
       const verb = 'POST';
-  
-      // Convert request body to JSON and generate MD5 hash
       const requestBody = { orderid };
       const jsonBody = JSON.stringify(requestBody);
       console.log("📌 JSON Body:", jsonBody);
-  
       const md5Body = CryptoJS.MD5(jsonBody).toString();
       console.log("🔢 MD5 Hash of Body:", md5Body);
-  
-      // Construct string for hashing
       const stringToHash = `${verb}\n${url}\n${md5Body}`;
       console.log("🔗 String to Hash:", stringToHash);
-  
-      // Generate HMAC-SHA256 hash and encode in Base64
       const hash = CryptoJS.HmacSHA256(stringToHash, Api_Token).toString();
       const base64Hash = CryptoJS.enc.Base64.stringify(CryptoJS.enc.Utf8.parse(hash));
       console.log("📡 Authorization Header:", `Bearer ${base64Hash}`);
-  
-      // API Call
       const response = await fetch(url, {
         method: 'POST',
         headers: {
@@ -96,7 +86,6 @@ export default function OrderDetails() {
         },
         body: jsonBody,
       });
-  
       const data = await response.json();
       console.log('📦 API Response:', data);
   

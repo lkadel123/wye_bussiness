@@ -64,21 +64,16 @@ export default function Category() {
   
       const url = 'https://alwayschow.com/api/get-menu';
       const verb = 'POST';
-  
       // Request body
       const requestBody = { rid: id };
       const jsonBody = JSON.stringify(requestBody);
-  
       // Generate MD5 hash of request body
       const md5Body = CryptoJS.MD5(jsonBody).toString();
-  
       // Construct the string for hashing
       const stringToHash = `${verb}\n${url}\n${md5Body}`;
       const hash = CryptoJS.HmacSHA256(stringToHash, Api_Token).toString();
       const base64Hash = CryptoJS.enc.Base64.stringify(CryptoJS.enc.Utf8.parse(hash));
-  
       console.log('Authorization Header:', `Bearer ${base64Hash}`);
-  
       // API Call
       const response = await fetch(url, {
         method: 'POST',
@@ -89,11 +84,9 @@ export default function Category() {
         },
         body: jsonBody,
       });
-  
       if (!response.ok) {
         throw new Error(`Server error! Status: ${response.status}`);
       }
-  
       const data = await response.json();
       if (data?.status === 'done' && data?.result) {
         setMenus(data.result);

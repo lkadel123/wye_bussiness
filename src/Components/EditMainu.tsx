@@ -17,6 +17,7 @@ import Icon from 'react-native-vector-icons/Ionicons';
 import CustomStatusBar from '../common/component/Statusbar';
 import color from '../common/consts/color';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import CryptoJS from 'crypto-js';
 export default function EditMainu() {
   const navigation = useNavigation<any>();
   const route = useRoute<any>();
@@ -26,11 +27,9 @@ export default function EditMainu() {
   const [status, setStatus] = useState(statuss);
   const [availability, setAvailability] = useState(avilable);
   const [selectedDays, setSelectedDays] = useState<string[]>(
-    days ? days.split(',').filter(day => day !== '00:00') : [], // Filter out "00:00"
+    days ? days.split(',').filter((day:any) => day !== '00:00') : [], // Filter out "00:00"
   );
-
   console.log(selectedDays, 'this is days');
-
   const toggleDay = (day: string) => {
     setSelectedDays(prev => {
       if (prev.includes(day)) {
@@ -40,15 +39,14 @@ export default function EditMainu() {
       }
     });
   };
-
   const [startTime, setStartTime] = useState(startDate || '00:00');
   const [endTime, setEndTime] = useState(endDate || '00:00');
   const [timePickerVisible, setTimePickerVisible] = useState(false);
+  const [showStartTimePicker, setShowStartTimePicker] = useState(false);
+  const [showEndTimePicker, setShowEndTimePicker] = useState(false);
   const [timePickerType, setTimePickerType] = useState<'start' | 'end'>(
     'start',
   );
-  const [showStartTimePicker, setShowStartTimePicker] = useState(false);
-  const [showEndTimePicker, setShowEndTimePicker] = useState(false);
   const timeSlots = generateTimeSlots();
   function generateTimeSlots() {
     const times = [];
@@ -81,73 +79,84 @@ export default function EditMainu() {
     }
     setTimePickerVisible(false);
   };
-
   const handleUpdate = async () => {
-    // Validation for Special Hour
-    if (availability === 'Special Hour') {
-      if (selectedDays.length === 0) {
-        Alert.alert('Validation Error', 'Please select at least one day.');
-        return;
-      }
-      if (startTime === endTime) {
-        Alert.alert(
-          'Validation Error',
-          'Start time and end time cannot be the same.',
-        );
-        return;
-      }
-    }
-
-    const updateData = {
-      rid: rid,
-      id: id,
-      status: status,
-      available: availability,
-      available_days: selectedDays.join(','),
-      special_hours_from: startTime,
-      special_hours_to: endTime,
-      update_type: update_type,
-      startDate: startDate,
-      endDate: endDate,
-      // days: days||selectedDays.join(','),
-    };
-    console.log(updateData, 'this ****************');
-    console.log(updateData, 'Payload before conditional update');
-    if (availability.toLowerCase() === 'always') {
-      delete updateData.special_hours_from;
-      delete updateData.special_hours_to;
-    }
-
     try {
+      // ✅ Validation for "Special Hour" availability
+      if (availability === 'Special Hour') {
+        if (selectedDays.length === 0) {
+          Alert.alert('Validation Error', 'Please select at least one day.');
+          return;
+        }
+        if (startTime === endTime) {
+          Alert.alert('Validation Error', 'Start time and end time cannot be the same.');
+          return;
+        }
+      }
+  
+      // ✅ Construct update data
+      const updateData = {
+        rid,
+        id,
+        status,
+        available: availability,
+        available_days: selectedDays.join(','),
+        special_hours_from: startTime,
+        special_hours_to: endTime,
+        update_type,
+        startDate,
+        endDate,
+      };
+  
+      console.log(updateData, 'Payload before conditional update');
+  
+      // ✅ Remove special hours if availability is 'always'
+      if (availability.toLowerCase() === 'always') {
+        delete updateData.special_hours_from;
+        delete updateData.special_hours_to;
+      }
+  
+      console.log(updateData, 'Final Payload after conditional update');
+  
+      // ✅ Fetch token
       const storedToken = await AsyncStorage.getItem('token');
-
-      const response = await fetch('https://alwayschow.com/api/update-menu', {
+      if (!storedToken) {
+        Alert.alert('Error', 'User not authenticated. Please log in.');
+        return;
+      }
+  
+      const Api_Token = 'a3f9b8c1d6e7f2a!@5c@#6d7e8f#1HP16c&WR3d4&%fGB7b8c9TGYf2';
+      const url = 'https://alwayschow.com/api/update-menu';
+      const verb = 'POST';
+  
+      // ✅ Generate MD5 hash and HMAC signature
+      const jsonBody = JSON.stringify(updateData);
+      const md5Body = CryptoJS.MD5(jsonBody).toString();
+      const stringToHash = `${verb}\n${url}\n${md5Body}`;
+      const hash = CryptoJS.HmacSHA256(stringToHash, Api_Token).toString();
+      const base64Hash = CryptoJS.enc.Base64.stringify(CryptoJS.enc.Utf8.parse(hash));
+      console.log('Authorization Header:', `Bearer ${base64Hash}`);
+      // ✅ API Call
+      const response = await fetch(url, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          Token: storedToken, // Pass token in headers
+          apiToken: base64Hash,
+          Token: storedToken,
         },
-        body: JSON.stringify(updateData), // Convert payload to JSON string
+        body: jsonBody,
       });
-
-      const result = await response.json(); // Parse response JSON
-
-      if (response.ok) {
-        console.log(result, '**********');
-        // Show success alert and navigate to 'BottomTab'
-        Alert.alert('Success', result.message || 'Menu updated successfully');
-        Navigation.navigate('BottomTab');
-      } else {
-        // Show error message from API
-        Alert.alert('Error', result.message || 'Failed to update menu');
+      const result = await response.json();
+      if (!response.ok) {
+        throw new Error(result.message || 'Failed to update menu');
       }
-    } catch (error) {
-      // Catch any unexpected errors
-      Alert.alert('Error', 'Something went wrong, please try again');
-      console.error(error);
+      console.log(result, 'API Response');
+      Alert.alert('Success', result.message || 'Menu updated successfully');
+      Navigation.navigate('BottomTab');
+    } catch (error:any) {
+      console.error('Error updating menu:', error);
+      Alert.alert('Error', error.message || 'Something went wrong, please try again.');
     }
   };
-
   // Function to handle date changes
   const handleStartTimeChange = (event: any, date: Date | undefined) => {
     if (date) {
@@ -157,7 +166,6 @@ export default function EditMainu() {
     }
     setShowStartTimePicker(false);
   };
-
   const handleEndTimeChange = (event: any, date: Date | undefined) => {
     if (date) {
       setEndTime(

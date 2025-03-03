@@ -54,6 +54,7 @@ export default function ConditionalPage() {
       const data = await response.json();
       if (data?.status === 'done') {
         setRestaurants(data.result);
+        console.log(data,"1234567890")
         console.log('Restaurant list fetched successfully:', data.result);
       } else {
         Alert.alert('Error', 'Failed to fetch restaurant list.');
