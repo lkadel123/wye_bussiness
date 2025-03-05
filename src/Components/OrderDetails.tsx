@@ -60,12 +60,12 @@ export default function OrderDetails() {
 
   const fetchOrderDetails = async () => {
     try {
-      const Api_Token = 'a3f9b8c1d6e7f2a!@5c@#6d7e8f#1HP16c&WR3d4&%fGB7b8c9TGYf2';
+      const Api_Token = 'a3f*b8c1d$e7f2a!@5c@#6d7e8f#1HP16c&WR3d4&%fGB7b8!9TGYf2';
       const storedToken = await AsyncStorage.getItem('token');
       if (!storedToken) {
         throw new Error('Token not found');
       }
-      const url = 'https://alwayschow.com/api/owner-order-view';
+      const url = 'https://orderingspace.com/api/owner-order-view';
       const verb = 'POST';
       const requestBody = { orderid };
       const jsonBody = JSON.stringify(requestBody);
@@ -82,7 +82,7 @@ export default function OrderDetails() {
         headers: {
           'Content-Type': 'application/json',
           apiToken:base64Hash,
-          Token:storedToken
+          Authorization: `Bearer ${storedToken}`,
         },
         body: jsonBody,
       });
@@ -126,8 +126,7 @@ export default function OrderDetails() {
     setLoading(true);
     try {
       const storedToken = await AsyncStorage.getItem('token');
-      const Api_Token = 'a3f9b8c1d6e7f2a!@5c@#6d7e8f#1HP16c&WR3d4&%fGB7b8c9TGYf2';
-  
+      const Api_Token = 'a3f*b8c1d$e7f2a!@5c@#6d7e8f#1HP16c&WR3d4&%fGB7b8!9TGYf2';
       if (!storedToken) {
         ToastAndroid.showWithGravity(
           'User not authenticated. Please log in.',
@@ -136,10 +135,8 @@ export default function OrderDetails() {
         );
         return;
       }
-  
-      const url = 'https://alwayschow.com/api/owner-accept-order';
+      const url = 'https://orderingspace.com/api/owner-accept-order';
       const verb = 'POST';
-  
       // ✅ Construct request body
       const requestBody = {
         orderid: orderDetails?.id,
@@ -167,7 +164,7 @@ export default function OrderDetails() {
         headers: {
           'Content-Type': 'application/json',
           apiToken: base64Hash,
-          Token: storedToken,
+          Authorization: `Bearer ${storedToken}`,
         },
         body: jsonBody,
       });

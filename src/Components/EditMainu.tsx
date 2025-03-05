@@ -124,8 +124,8 @@ export default function EditMainu() {
         return;
       }
   
-      const Api_Token = 'a3f9b8c1d6e7f2a!@5c@#6d7e8f#1HP16c&WR3d4&%fGB7b8c9TGYf2';
-      const url = 'https://alwayschow.com/api/update-menu';
+      const Api_Token = 'a3f*b8c1d$e7f2a!@5c@#6d7e8f#1HP16c&WR3d4&%fGB7b8!9TGYf2';
+      const url = 'https://orderingspace.com/api/update-menu';
       const verb = 'POST';
   
       // ✅ Generate MD5 hash and HMAC signature
@@ -141,7 +141,7 @@ export default function EditMainu() {
         headers: {
           'Content-Type': 'application/json',
           apiToken: base64Hash,
-          Token: storedToken,
+          Authorization: `Bearer ${storedToken}`,
         },
         body: jsonBody,
       });

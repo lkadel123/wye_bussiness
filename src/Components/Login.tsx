@@ -62,7 +62,7 @@ export default function Login() {
     setLoading(true);
 
     // Static API Token (same as PHP hToken)
-    const Api_Token = 'a3f9b8c1d6e7f2a!@5c@#6d7e8f#1HP16c&WR3d4&%fGB7b8c9TGYf2';
+    const Api_Token = 'a3f*b8c1d$e7f2a!@5c@#6d7e8f#1HP16c&WR3d4&%fGB7b8!9TGYf2';
 
     // Create request body
     const body = {
@@ -73,16 +73,14 @@ export default function Login() {
     };
     const jsonBody = JSON.stringify(body);
     const md5Body = CryptoJS.MD5(jsonBody).toString();
-    const url = 'https://alwayschow.com/api/owner-login';
+    const url = 'https://orderingspace.com/api/owner-login';
     const verb = 'POST';
     const stringToHash = `${verb}\n${url}\n${md5Body}`;
     const hash = CryptoJS.HmacSHA256(stringToHash, Api_Token).toString();
     const base64Hash = CryptoJS.enc.Base64.stringify(
       CryptoJS.enc.Utf8.parse(hash),
     );
-    console.log('Authorization Header:', `Bearer ${base64Hash}`); // Debugging
-    console.log(base64Hash, 'this is token');
-    console.log(Api_Token, 'this is newtoken');
+
     try {
       const response = await axios.post(url, body, {
         headers: {

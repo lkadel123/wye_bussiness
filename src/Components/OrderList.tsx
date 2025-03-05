@@ -65,12 +65,12 @@ export default function LiveOrdersScreen() {
     setLoading(true);
     try {
       const storedToken = await AsyncStorage.getItem('token');
-      const Api_Token = 'a3f9b8c1d6e7f2a!@5c@#6d7e8f#1HP16c&WR3d4&%fGB7b8c9TGYf2';
+      const Api_Token = 'a3f*b8c1d$e7f2a!@5c@#6d7e8f#1HP16c&WR3d4&%fGB7b8!9TGYf2';
       console.log(storedToken, '8888888888');
       if (!storedToken) {
         throw new Error('Token not found');
       }
-      const url = 'https://alwayschow.com/api/owner-pending-orders';
+      const url = 'https://orderingspace.com/api/owner-pending-orders';
       const verb = 'POST';
       // Request body
       const requestBody = {
@@ -98,7 +98,7 @@ export default function LiveOrdersScreen() {
         headers: {
           'Content-Type': 'application/json',
           apiToken: base64Hash,
-          Token: storedToken,
+          Authorization: `Bearer ${storedToken}`,
         },
         body: jsonBody,
       });

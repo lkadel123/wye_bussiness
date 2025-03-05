@@ -33,15 +33,15 @@ export default function RestaurantDetails() {
   const fetchRestaurantDetails = async () => {
     setLoading(true);
     try {
-      const Api_Token =
-        'a3f9b8c1d6e7f2a!@5c@#6d7e8f#1HP16c&WR3d4&%fGB7b8c9TGYf2';
+      const Api_Token = 'a3f*b8c1d$e7f2a!@5c@#6d7e8f#1HP16c&WR3d4&%fGB7b8!9TGYf2';
+
       const storedToken = await AsyncStorage.getItem('token');
       if (!storedToken) {
         Alert.alert('Error', 'User not authenticated. Please log in.');
         setLoading(false);
         return;
       }
-      const url = 'https://alwayschow.com/api/restaurant-detail';
+      const url = 'https://orderingspace.com/api/restaurant-detail';
       const verb = 'POST';
       const requestBody = {rid};
       console.log(requestBody, '===');
@@ -59,7 +59,7 @@ export default function RestaurantDetails() {
         headers: {
           'Content-Type': 'application/json',
           Apitoken: base64Hash,
-          Token: storedToken,
+          Authorization: `Bearer ${storedToken}`,
         },
         body: jsonBody,
       });
