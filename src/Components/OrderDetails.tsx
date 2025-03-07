@@ -109,11 +109,11 @@ export default function OrderDetails() {
       setLoading(false);
     }
   };
-  useEffect(() => {
-    if (orderDetails?.status === 'Cancelled') {
-      setModalVisible(true);
-    }
-  }, [orderDetails]);
+  // useEffect(() => {
+  //   if (orderDetails?.status === 'Cancelled') {
+  //     setModalVisible(true);
+  //   }
+  // }, [orderDetails]);
 
   useEffect(() => {
     fetchOrderDetails();
@@ -205,23 +205,27 @@ export default function OrderDetails() {
   const parsedItems = orderDetails?.items
     ? Object.values(orderDetails.items)
     : [];
-  const confirmCancelAction = () => {
-    Alert.alert(
-      'Cancel Order',
-      orderData.cancel_order_popup,
-      [
-        {
-          text: 'Yes',
-          onPress: () => handleOrderAction('Cancel'),
-        },
-        {
-          text: 'No',
-          style: 'cancel',
-        },
-      ],
-      {cancelable: false},
-    );
-  };
+    const confirmCancelAction = () => {
+      Alert.alert(
+        'Cancel Order',
+        orderData.cancel_order_popup,
+        [
+          {
+            text: 'Yes',
+            onPress: () => {
+              setModalVisible(true); // "Yes" click karne ke baad modal open hoga
+              handleOrderAction('Cancel');
+            },
+          },
+          {
+            text: 'No',
+            style: 'cancel',
+          },
+        ],
+        { cancelable: false }
+      );
+    };
+    
   return (
     <View style={styles.container}>
       <Statusbar backgroundColor="#28a745" />
@@ -353,11 +357,10 @@ export default function OrderDetails() {
               </View>
             </View>
             <Text style={styles.itemsHeader}>Order Items</Text>
-            {orderDetails.special_instructions?(<>
-            
-            <Text style={styles.itemsHeader}>Note: {orderDetails.special_instructions}</Text>
-            </>):null}
-            
+        
+             
+               
+      
             <View style={styles.tableHeader}>
               <Text style={styles.tableColumn}>QTY</Text>
               <Text style={styles.tableColumn}>Item</Text>
@@ -368,10 +371,15 @@ export default function OrderDetails() {
               parsedItems.map((item: any) => (
                 <View key={item.rowid} style={styles.tableRow}>
                   <Text style={styles.tableCell}>{item.qty}</Text>
-                  <Text style={styles.tableCell}>
+          
+
+            <View style={{width:100}}>
+            <Text style={styles.tableCell}>
                     {item.pname.replace(/~+/g, ' ')}
-                    {/* {item.options ? `[${item.options}]` : ''} */}
+             
                   </Text>
+                  <Text style={{color:color.black,fontWeight:"800"}}>Note: {item.special_instructions}</Text>
+            </View>
                   <Text style={styles.tableCell}>${item.price.toFixed(2)}</Text>
                   <Text style={styles.tableCell}>
                     ${(item.qty * item.price).toFixed(2)}
@@ -391,6 +399,7 @@ export default function OrderDetails() {
                 <Text style={{color: color.black, fontSize: fontSizes.small}}>
                   {orderDetails?.order_spec_ins || 'No Instructions'}
                 </Text>
+                
                 <Text
                   style={[styles.specialInstructionsText, styles.utensilsText]}>
                   {orderDetails?.utensils || 'Does Not Need Utensils'}
@@ -543,7 +552,7 @@ const styles = StyleSheet.create({
   itemsHeader: {
     fontSize: fontSizes.medium,
     fontWeight: 'bold',
-    marginVertical: spacingSizes.medium,
+    marginVertical: spacingSizes.small,
     marginHorizontal: spacingSizes.medium,
   },
   itemsHeaders: {

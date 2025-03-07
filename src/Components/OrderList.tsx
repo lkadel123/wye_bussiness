@@ -57,9 +57,10 @@ export default function LiveOrdersScreen() {
   }, []);
   useFocusEffect(
     useCallback(() => {
-      fetchLiveOrders(); // Fetch data when screen is focused
+      fetchLiveOrders();
     }, [])
   );
+
 
   const fetchLiveOrders = async (isRefreshing = false) => {
     setLoading(true);
@@ -102,11 +103,9 @@ export default function LiveOrdersScreen() {
         },
         body: jsonBody,
       });
-
       if (!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}`);
       }
-
       const data = await response.json();
       console.log(data, '%%%%%%5');
       setLiveOrders(data.result);

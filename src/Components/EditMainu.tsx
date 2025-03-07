@@ -123,11 +123,11 @@ export default function EditMainu() {
         Alert.alert('Error', 'User not authenticated. Please log in.');
         return;
       }
-  
-      const Api_Token = 'a3f*b8c1d$e7f2a!@5c@#6d7e8f#1HP16c&WR3d4&%fGB7b8!9TGYf2';
+
+      const Api_Token =
+      'a3f*b8c1d$e7f2a!@5c@#6d7e8f#1HP16c&WR3d4&%fGB7b8!9TGYf2';
       const url = 'https://orderingspace.com/api/update-menu';
       const verb = 'POST';
-  
       // ✅ Generate MD5 hash and HMAC signature
       const jsonBody = JSON.stringify(updateData);
       const md5Body = CryptoJS.MD5(jsonBody).toString();
