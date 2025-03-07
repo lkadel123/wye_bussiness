@@ -53,10 +53,8 @@ export default function OrderPage() {
       unsubscribeForeground();
     };
   }, []);
-  useEffect(() => {
-    fetchLiveOrders();
-  }, [startDate, endDate]);
 
+ 
   const fetchLiveOrders = async (isRefreshing = false) => {
     if (!isRefreshing) {
       setLoading(true);
@@ -114,7 +112,11 @@ export default function OrderPage() {
       setRefreshing(false);
     }
   };
-
+  useFocusEffect(
+    useCallback(() => {
+      fetchLiveOrders();
+    }, [startDate, endDate])
+  );
   const filteredOrders = liveOrders.filter(
     (order) =>
       order.id.toString().includes(searchTerm) ||

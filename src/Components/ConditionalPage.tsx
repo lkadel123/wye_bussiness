@@ -61,7 +61,7 @@ export default function ConditionalPage() {
       }
     } catch (error) {
       console.error('Error fetching restaurant details:', error);
-      Alert.alert('Error', 'Failed to fetch restaurant details. Please try again.');
+      // Alert.alert('Error', 'Failed to fetch restaurant details. Please try again.');
     } finally {
       setLoading(false);
     }

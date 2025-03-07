@@ -57,8 +57,8 @@ export default function LiveOrdersScreen() {
   }, []);
   useFocusEffect(
     useCallback(() => {
-      fetchLiveOrders();
-    }, []),
+      fetchLiveOrders(); // Fetch data when screen is focused
+    }, [])
   );
 
   const fetchLiveOrders = async (isRefreshing = false) => {

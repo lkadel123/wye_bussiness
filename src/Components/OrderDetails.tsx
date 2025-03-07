@@ -41,6 +41,7 @@ type OrderDetailsType = {
       qty: number;
       price: number;
       total_p: number;
+      special_instructions:string;
       name: string;
       options: {[key: string]: string}; // Added options type
     };
@@ -49,7 +50,7 @@ type OrderDetailsType = {
 
 export default function OrderDetails() {
   const route = useRoute<any>();
-  const {orderid} = route.params; 
+  const {orderid} = route.params;
   const [orderDetails, setOrderDetails] = useState<any | null>(null);
   const [loading, setLoading] = useState(true);
   const [orderData, setOrderData] = useState<any>();
@@ -60,46 +61,49 @@ export default function OrderDetails() {
 
   const fetchOrderDetails = async () => {
     try {
-      const Api_Token = 'a3f*b8c1d$e7f2a!@5c@#6d7e8f#1HP16c&WR3d4&%fGB7b8!9TGYf2';
+      const Api_Token =
+        'a3f*b8c1d$e7f2a!@5c@#6d7e8f#1HP16c&WR3d4&%fGB7b8!9TGYf2';
       const storedToken = await AsyncStorage.getItem('token');
       if (!storedToken) {
         throw new Error('Token not found');
       }
       const url = 'https://orderingspace.com/api/owner-order-view';
       const verb = 'POST';
-      const requestBody = { orderid };
+      const requestBody = {orderid};
       const jsonBody = JSON.stringify(requestBody);
-      console.log("📌 JSON Body:", jsonBody);
+      console.log('📌 JSON Body:', jsonBody);
       const md5Body = CryptoJS.MD5(jsonBody).toString();
-      console.log("🔢 MD5 Hash of Body:", md5Body);
+      console.log('🔢 MD5 Hash of Body:', md5Body);
       const stringToHash = `${verb}\n${url}\n${md5Body}`;
-      console.log("🔗 String to Hash:", stringToHash);
+      console.log('🔗 String to Hash:', stringToHash);
       const hash = CryptoJS.HmacSHA256(stringToHash, Api_Token).toString();
-      const base64Hash = CryptoJS.enc.Base64.stringify(CryptoJS.enc.Utf8.parse(hash));
-      console.log("📡 Authorization Header:", `Bearer ${base64Hash}`);
+      const base64Hash = CryptoJS.enc.Base64.stringify(
+        CryptoJS.enc.Utf8.parse(hash),
+      );
+      console.log('📡 Authorization Header:', `Bearer ${base64Hash}`);
       const response = await fetch(url, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          apiToken:base64Hash,
+          apiToken: base64Hash,
           Authorization: `Bearer ${storedToken}`,
         },
         body: jsonBody,
       });
       const data = await response.json();
       console.log('📦 API Response:', data);
-  
+
       if (data?.status === 'done') {
         setOrderData(data);
         setOrderDetails(data.result[0]);
       } else {
         throw new Error(data?.message || 'Failed to fetch order details');
       }
-    } catch (error:any) {
+    } catch (error: any) {
       ToastAndroid.showWithGravity(
         error.message || 'Network error occurred',
         ToastAndroid.LONG,
-        ToastAndroid.CENTER
+        ToastAndroid.CENTER,
       );
     } finally {
       setLoading(false);
@@ -126,7 +130,8 @@ export default function OrderDetails() {
     setLoading(true);
     try {
       const storedToken = await AsyncStorage.getItem('token');
-      const Api_Token = 'a3f*b8c1d$e7f2a!@5c@#6d7e8f#1HP16c&WR3d4&%fGB7b8!9TGYf2';
+      const Api_Token =
+        'a3f*b8c1d$e7f2a!@5c@#6d7e8f#1HP16c&WR3d4&%fGB7b8!9TGYf2';
       if (!storedToken) {
         ToastAndroid.showWithGravity(
           'User not authenticated. Please log in.',
@@ -143,21 +148,23 @@ export default function OrderDetails() {
         type: actionType,
       };
       console.log(requestBody, 'Request Body');
-  
+
       // ✅ Convert body to JSON and generate MD5 hash
       const jsonBody = JSON.stringify(requestBody);
       const md5Body = CryptoJS.MD5(jsonBody).toString();
       console.log(md5Body, 'MD5 Hash');
-  
+
       // ✅ Construct the string for hashing
       const stringToHash = `${verb}\n${url}\n${md5Body}`;
       console.log(stringToHash, 'String to Hash');
-  
+
       // ✅ Generate HMAC-SHA256 hash
       const hash = CryptoJS.HmacSHA256(stringToHash, Api_Token).toString();
-      const base64Hash = CryptoJS.enc.Base64.stringify(CryptoJS.enc.Utf8.parse(hash));
+      const base64Hash = CryptoJS.enc.Base64.stringify(
+        CryptoJS.enc.Utf8.parse(hash),
+      );
       console.log('Authorization Header:', `Bearer ${base64Hash}`);
-  
+
       // ✅ API Call
       const response = await fetch(url, {
         method: 'POST',
@@ -168,17 +175,17 @@ export default function OrderDetails() {
         },
         body: jsonBody,
       });
-  
+
       const result = await response.json();
       console.log(result, 'API Response');
-  
+
       if (!response.ok) {
         throw new Error(result.message || 'Failed to perform order action');
       }
-  
+
       // ✅ Refresh Order Details
       fetchOrderDetails();
-  
+
       ToastAndroid.showWithGravity(
         result.message || 'Order action completed successfully',
         ToastAndroid.LONG,
@@ -218,10 +225,14 @@ export default function OrderDetails() {
   return (
     <View style={styles.container}>
       <Statusbar backgroundColor="#28a745" />
-      <Heading 
-  leftIcon={true} 
-  title={orderDetails?.status === 'Pending' ? "Pending Orders" : "Order Details"} 
-/>
+      <Heading
+        leftIcon={true}
+        title={
+          orderDetails?.status === 'Pending'
+            ? 'Pending Orders'
+            : 'Order Details'
+        }
+      />
 
       <ScrollView showsVerticalScrollIndicator={false}>
         <View style={styles.paddingContainer}>
@@ -314,16 +325,17 @@ export default function OrderDetails() {
               <View style={styles.detailRow}>
                 <Text style={styles.detailTitle}>Delivery Type:</Text>
                 <Text
-  style={[
-    styles.detailValue,
-    orderDetails?.delivery_delay_radio_type === 'Later' && {
-      color: 'red',
-    },
-  ]}>
-  {orderDetails?.delivery_delay_radio_type}
-  {orderDetails?.delivery_delay_time ? ` (${orderDetails?.delivery_delay_time})` : ''}
-</Text>
-
+                  style={[
+                    styles.detailValue,
+                    orderDetails?.delivery_delay_radio_type === 'Later' && {
+                      color: 'red',
+                    },
+                  ]}>
+                  {orderDetails?.delivery_delay_radio_type}
+                  {orderDetails?.delivery_delay_time
+                    ? ` (${orderDetails?.delivery_delay_time})`
+                    : ''}
+                </Text>
               </View>
 
               <View style={styles.detailRow}>
@@ -341,6 +353,11 @@ export default function OrderDetails() {
               </View>
             </View>
             <Text style={styles.itemsHeader}>Order Items</Text>
+            {orderDetails.special_instructions?(<>
+            
+            <Text style={styles.itemsHeader}>Note: {orderDetails.special_instructions}</Text>
+            </>):null}
+            
             <View style={styles.tableHeader}>
               <Text style={styles.tableColumn}>QTY</Text>
               <Text style={styles.tableColumn}>Item</Text>
@@ -424,7 +441,6 @@ export default function OrderDetails() {
                 </View>
               </View>
             </View>
-
             <View style={styles.buttonContainer}>
               {orderDetails?.status !== 'Completed' &&
               orderDetails?.status !== 'Cancelled' ? (
