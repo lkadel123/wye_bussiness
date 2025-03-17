@@ -23,7 +23,7 @@ import color from '../common/consts/color';
 import {WIDTH} from '../common/consts/config';
 import {fontSizes, spacingSizes} from '../common/consts/size';
 import CryptoJS from 'crypto-js';
-
+import { NetworkInfo } from 'react-native-network-info';
 export default function Login() {
   const navigation = useNavigation<any>();
   const {setIsLoggedIn, setUser} = useLogin();
@@ -35,7 +35,13 @@ export default function Login() {
   const [passwordVisible, setPasswordVisible] = useState(false);
   const [fcmToken, setFcmToken] = useState<any>('');
   const [deviceName, setDeviceName] = useState('');
-
+  const [ipAddress, setIpAddress] = useState<any>('');
+console.log(ipAddress,"*******************")
+  useEffect(() => {
+    NetworkInfo.getIPAddress().then(ip => {
+      setIpAddress(ip);
+    });
+  }, []);
   const getFCMToken = async () => {
     let token = await messaging().getToken();
     setFcmToken(token);
@@ -70,6 +76,7 @@ export default function Login() {
       password,
       device_id: fcmToken,
       device_name: deviceName,
+      ipaddress:ipAddress,
     };
     const jsonBody = JSON.stringify(body);
     const md5Body = CryptoJS.MD5(jsonBody).toString();

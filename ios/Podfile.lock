@@ -1738,7 +1738,7 @@ PODS:
     - React-logger (= 0.76.1)
     - React-perflogger (= 0.76.1)
     - React-utils (= 0.76.1)
-  - RNCAsyncStorage (2.1.1):
+  - RNCAsyncStorage (2.1.2):
     - DoubleConversion
     - glog
     - hermes-engine
@@ -1824,15 +1824,15 @@ PODS:
     - Yoga
   - RNDeviceInfo (13.2.0):
     - React-Core
-  - RNFBApp (21.10.0):
+  - RNFBApp (21.12.0):
     - Firebase/CoreOnly (= 11.8.0)
     - React-Core
-  - RNFBMessaging (21.10.0):
+  - RNFBMessaging (21.12.0):
     - Firebase/Messaging (= 11.8.0)
     - FirebaseCoreExtension
     - React-Core
     - RNFBApp
-  - RNGestureHandler (2.23.1):
+  - RNGestureHandler (2.24.0):
     - DoubleConversion
     - glog
     - hermes-engine
@@ -1874,7 +1874,7 @@ PODS:
     - ReactCommon/turbomodule/bridging
     - ReactCommon/turbomodule/core
     - Yoga
-  - RNScreens (3.35.0):
+  - RNScreens (3.36.0):
     - DoubleConversion
     - glog
     - hermes-engine
@@ -1895,9 +1895,9 @@ PODS:
     - ReactCodegen
     - ReactCommon/turbomodule/bridging
     - ReactCommon/turbomodule/core
-    - RNScreens/common (= 3.35.0)
+    - RNScreens/common (= 3.36.0)
     - Yoga
-  - RNScreens/common (3.35.0):
+  - RNScreens/common (3.36.0):
     - DoubleConversion
     - glog
     - hermes-engine
@@ -2283,16 +2283,16 @@ SPEC CHECKSUMS:
   React-utils: 0c825829a8e2ca39bb049d95f270a2dbf39ecb05
   ReactCodegen: 3b0ff1c9015e3ebcf2bd2f8559995c74bfacf8a1
   ReactCommon: c21a3d6a8d3e98b6e99730139a52f59f0beea89d
-  RNCAsyncStorage: d40800ad5002f992f4ebe404055b744b3274b364
+  RNCAsyncStorage: 01d008a47892226320734b59f495f3847c3ce0c9
   RNCMaskedView: 8542667cb39fff458c1a1a3f9e70205042636129
   RNCPicker: c657bd58a82b164a957812f82a0b4bab4245de2e
   RNDateTimePicker: cfde47eb14e5ee6b9744f2764bcd1085e6590d9b
   RNDeviceInfo: ae26ae45db3f9937f038a284bcd0a1db8d70db96
-  RNFBApp: 2de7307ecad62fc52f962814167664881c2bc2a6
-  RNFBMessaging: ea24ddce213146d12381ac110e500f9ef44a1883
-  RNGestureHandler: ec23e4d1de3799e1c878f51ad23183fd4bf072d9
+  RNFBApp: 3ecdb44edd5cce785ea9b796682766889962a5fd
+  RNFBMessaging: 65b436add429c5fd8fed20643c3a92916d275444
+  RNGestureHandler: 6aedf747478f64fbeddb3ad5d5d0dfdf2361d136
   RNPermissions: ea377543b075b4534495a4e4c3d795d37e59b13d
-  RNScreens: 74536418fef8086457d39df36a55b36efd5329c9
+  RNScreens: bbf1780b49735ae4636718529730d42685e29bda
   RNVectorIcons: a24016b773380b1aa37fca501ec6b94a951890a0
   SocketRocket: d4aabe649be1e368d1318fdf28a022d714d65748
   Yoga: db69236006b8b1c6d55ab453390c882306cbf219
