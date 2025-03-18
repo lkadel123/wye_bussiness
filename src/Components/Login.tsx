@@ -111,7 +111,7 @@ console.log(ipAddress,"*******************")
           }),
         );
       } else {
-        Alert.alert('Error', 'Login failed. Please check your credentials.');
+        Alert.alert('Error', response.data.message);
       }
     } catch (error: any) {
       console.error(
