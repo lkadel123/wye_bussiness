@@ -2,9 +2,8 @@
 import messaging from '@react-native-firebase/messaging';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Platform, Alert, PermissionsAndroid } from 'react-native';
-// import PushNotification from 'react-native-push-notification';
 import { navigationRef } from '../common/component/NavigationService';
-
+import notifee from '@notifee/react-native';
 
 export async function requestUserPermission() {
   if(Platform.OS == 'android' && Platform.Version >= 33){
@@ -14,7 +13,6 @@ export async function requestUserPermission() {
       }else{
         console.log('Permission Denied');
       }
-
     }else{
       const authStatus = await messaging().requestPermission();
       const enabled =
@@ -28,6 +26,7 @@ export async function requestUserPermission() {
       }
     }
 }
+
 const getFcmToken = async () => {
   let fcmToken = await AsyncStorage.getItem('fcmToken')
   console.log(fcmToken,"Fcm old token")
@@ -46,17 +45,32 @@ const getFcmToken = async () => {
   }
 };
 
+// messaging().onMessage(async remoteMessage => {
+//   console.log('Foreground remoteMessage:', remoteMessage);
+//   if (Platform.OS === 'ios') {
+//     PushNotification.localNotification({
+//       title: remoteMessage.notification.title,
+//       message: remoteMessage.notification.body,
+//     });
+//   }
+//   updateNotificationCount();
+// });
+
 messaging().onMessage(async remoteMessage => {
   console.log('Foreground remoteMessage:', remoteMessage);
-  if (Platform.OS === 'ios') {
-    PushNotification.localNotification({
-      title: remoteMessage.notification.title,
-      message: remoteMessage.notification.body,
-    });
-  }
+  await notifee.displayNotification({
+    title: remoteMessage.notification.title,
+    body: remoteMessage.notification.body,
+    android: {
+      sound: 'ringtone',
+      channelId: 'custom_sound_channel',
+    },
+    ios: {
+      sound: 'ringtone.mp3',
+    },
+  });
   updateNotificationCount();
 });
-
 messaging().setBackgroundMessageHandler(async remoteMessage => {
   console.log('Background remoteMessage:', remoteMessage);
   updateNotificationCount();

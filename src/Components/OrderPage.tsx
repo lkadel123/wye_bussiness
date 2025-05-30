@@ -118,7 +118,7 @@ export default function OrderPage() {
     }, [startDate, endDate])
   );
   const filteredOrders = liveOrders.filter(
-    (order) =>
+    (order:any) =>
       order.id.toString().includes(searchTerm) ||
       order.delivery_type.toLowerCase().includes(searchTerm.toLowerCase()) ||
       order.cash_type.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -208,10 +208,10 @@ export default function OrderPage() {
       </View>
 
       {/* Orders List */}
-      {filteredOrders.length > 0 ? (
+      {filteredOrders?.length > 0 ? (
   <FlatList
     data={filteredOrders}
-    keyExtractor={(item) => item.id.toString()}
+    keyExtractor={(item:any) => item.id.toString()}
     renderItem={renderOrderItem}
     refreshing={refreshing}
     onRefresh={() => fetchLiveOrders(true)}

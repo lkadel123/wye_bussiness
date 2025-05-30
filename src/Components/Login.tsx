@@ -37,11 +37,11 @@ export default function Login() {
   const [deviceName, setDeviceName] = useState('');
   const [ipAddress, setIpAddress] = useState<any>('');
 console.log(ipAddress,"*******************")
-  useEffect(() => {
-    NetworkInfo.getIPAddress().then(ip => {
-      setIpAddress(ip);
-    });
-  }, []);
+useEffect(() => {
+  NetworkInfo.getIPV4Address().then(ip => {
+    setIpAddress(ip);
+  });
+}, []);
   const getFCMToken = async () => {
     let token = await messaging().getToken();
     setFcmToken(token);
@@ -55,7 +55,6 @@ console.log(ipAddress,"*******************")
   const handleLogin = async () => {
     setUsernameError('');
     setPasswordError('');
-
     if (!username || username.length < 3) {
       setUsernameError('Username must be at least 3 characters.');
       return;
@@ -64,12 +63,9 @@ console.log(ipAddress,"*******************")
       setPasswordError('Please enter your password.');
       return;
     }
-
     setLoading(true);
-
     // Static API Token (same as PHP hToken)
     const Api_Token = 'a3f*b8c1d$e7f2a!@5c@#6d7e8f#1HP16c&WR3d4&%fGB7b8!9TGYf2';
-
     // Create request body
     const body = {
       username,
@@ -87,7 +83,6 @@ console.log(ipAddress,"*******************")
     const base64Hash = CryptoJS.enc.Base64.stringify(
       CryptoJS.enc.Utf8.parse(hash),
     );
-
     try {
       const response = await axios.post(url, body, {
         headers: {

@@ -87,7 +87,6 @@ export default function BottomNavigationTab() {
             },
           }}
         />
-       
       </BottomTab.Navigator>
     </>
   );

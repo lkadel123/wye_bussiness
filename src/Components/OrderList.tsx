@@ -214,18 +214,7 @@ export default function LiveOrdersScreen() {
             <Text style={styles.label}>{item.phone}</Text>
           </View>
         </View>
-        {/* <View style={styles.buttonContainer}>
-          <TouchableOpacity
-            style={styles.acceptButton}
-            onPress={() => handleOrderAction(item.id, 'Accept')}>
-            <Text style={styles.buttonText}>Accept</Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={styles.cancelButton}
-            onPress={() => handleOrderAction(item.id, 'Cancel')}>
-            <Text style={styles.buttonText}>Cancel</Text>
-          </TouchableOpacity>
-        </View> */}
+  
       </View>
     </TouchableOpacity>
   );
@@ -309,7 +298,7 @@ export default function LiveOrdersScreen() {
         ) : (
           <FlatList
             data={liveOrders}
-            keyExtractor={item => item.id.toString()}
+            keyExtractor={(item:any) => item.id.toString()}
             renderItem={renderOrderItem}
             ListEmptyComponent={renderEmptyComponent}
             refreshing={refreshing}
