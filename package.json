@@ -31,7 +31,7 @@
     "react-native": "0.76.1",
     "react-native-check-box": "^2.1.7",
     "react-native-date-picker": "^5.0.7",
-    "react-native-device-info": "^13.1.0",
+    "react-native-device-info": "^13.1.0",  
     "react-native-gesture-handler": "^2.20.0",
     "react-native-linear-gradient": "^2.8.3",
     "react-native-modal-datetime-picker": "^18.0.0",
